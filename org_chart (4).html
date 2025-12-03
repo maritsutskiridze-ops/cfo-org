@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CFO Organizational Chart</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f7fa;
+            padding: 20px 10px;
+            min-height: 100vh;
+        }
+
+        .chart-container {
+            max-width: 1800px;
+            margin: 0 auto;
+            background: white;
+            padding: 25px 20px;
+            border-radius: 2px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #1a237e;
+            padding-bottom: 15px;
+        }
+
+        h1 {
+            color: #1a237e;
+            font-size: 1.6em;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .org-chart {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .position-box {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 2px;
+            padding: 10px 14px;
+            margin: 5px;
+            min-width: 180px;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .position-box:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+
+        .position-box.cfo {
+            background: #1a237e;
+            color: white;
+            border: none;
+            min-width: 220px;
+            padding: 14px 20px;
+            box-shadow: 0 2px 8px rgba(26,35,126,0.3);
+        }
+
+        .position-box.deputy {
+            background: #283593;
+            color: white;
+            border: none;
+            min-width: 200px;
+            padding: 12px 16px;
+            box-shadow: 0 2px 6px rgba(40,53,147,0.25);
+        }
+
+        .position-box.unit-head {
+            background: #3949ab;
+            color: white;
+            border: none;
+            box-shadow: 0 2px 4px rgba(57,73,171,0.2);
+        }
+
+        .position-box.unit-head-light {
+            background: #66bb6a;
+            color: white;
+            border: none;
+            box-shadow: 0 2px 4px rgba(102,187,106,0.2);
+        }
+
+        .position-box.unit-head-light.vacant {
+            background: white;
+            border: 2px dashed #9e9e9e;
+            color: #424242;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+
+        .position-box.vacant {
+            background: #fafafa;
+            border: 2px dashed #bdbdbd;
+            color: #616161;
+            box-shadow: none;
+        }
+
+        .position-title {
+            font-weight: 600;
+            font-size: 0.85em;
+            letter-spacing: 0.2px;
+            margin-bottom: 4px;
+            line-height: 1.3;
+        }
+
+        .position-box.cfo .position-title {
+            font-size: 1.1em;
+            letter-spacing: 0.4px;
+        }
+
+        .position-box.deputy .position-title,
+        .position-box.unit-head .position-title {
+            font-size: 0.9em;
+        }
+
+        .position-name {
+            font-size: 0.8em;
+            opacity: 0.95;
+            font-weight: 400;
+            margin-top: 3px;
+        }
+
+        .level {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            margin: 10px 0;
+            position: relative;
+        }
+
+        .unit {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0 15px;
+            position: relative;
+        }
+
+        .unit-members {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 20px;
+            position: relative;
+        }
+
+        .connector-vertical {
+            width: 2px;
+            height: 20px;
+            background: #9e9e9e;
+            margin: 0 auto;
+        }
+
+        .units-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 50px;
+            margin-top: 35px;
+            position: relative;
+        }
+
+        .units-container::before {
+            content: '';
+            position: absolute;
+            top: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 35px;
+            background: #9e9e9e;
+        }
+
+        .unit-label {
+            text-align: center;
+            margin-top: 10px;
+            font-weight: 600;
+            color: #1a237e;
+            font-size: 0.75em;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 5px 12px;
+            background: #f5f7fa;
+            border-radius: 2px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #d32f2f;
+            color: white;
+            padding: 2px 7px;
+            border-radius: 2px;
+            font-size: 0.65em;
+            font-weight: 600;
+            margin-left: 4px;
+            letter-spacing: 0.3px;
+            vertical-align: middle;
+        }
+
+        .legend {
+            margin-top: 30px;
+            padding: 15px 20px;
+            background: #fafafa;
+            border-radius: 2px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .legend h3 {
+            color: #1a237e;
+            margin-bottom: 12px;
+            font-size: 0.95em;
+            font-weight: 600;
+        }
+
+        .legend-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8em;
+            color: #424242;
+        }
+
+        .legend-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+
+        .legend-box.cfo { background: #1a237e; }
+        .legend-box.deputy { background: #283593; }
+        .legend-box.unit-head { background: #66bb6a; }
+        .legend-box.staff { background: white; border: 2px solid #e0e0e0; }
+        .legend-box.vacant { background: #fafafa; border: 2px dashed #bdbdbd; }
+
+        @media print {
+            body {
+                background: white;
+                padding: 20px;
+            }
+            
+            .chart-container {
+                box-shadow: none;
+                padding: 30px;
+            }
+            
+            .position-box:hover {
+                box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .units-container {
+                flex-direction: column;
+                align-items: center;
+                gap: 30px;
+            }
+            
+            .chart-container {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 1.6em;
+            }
+            
+            .unit {
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chart-container">
+        <div class="header">
+            <h1>CFO Organizational Structure</h1>
+        </div>
+        
+        <div class="org-chart">
+            <!-- CFO Level -->
+            <div class="level">
+                <div class="position-box cfo">
+                    <div class="position-title">Chief Financial Officer</div>
+                    <div class="position-name">Irakli Chakhnashvili</div>
+                </div>
+            </div>
+
+            <div class="connector-vertical"></div>
+
+            <!-- Deputy CFO -->
+            <div style="display: flex; justify-content: center; margin-top: 20px;">
+                <div style="display: flex; flex-direction: column; align-items: center;">
+                    <div class="position-box deputy">
+                        <div class="position-title">Deputy CFO</div>
+                        <div class="position-name">Mari Tsutskiridze</div>
+                    </div>
+                    
+                    <div class="connector-vertical"></div>
+                    
+                    <!-- All Units under Deputy CFO -->
+                    <div style="display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; max-width: 1400px;">
+                        
+                        <!-- Chief Accountant / Accounting Unit -->
+                        <div style="display: flex; flex-direction: column; align-items: center;">
+                            <div class="position-box unit-head-light">
+                                <div class="position-title">Chief Accountant <span class="badge">VACANT 10</span></div>
+                            </div>
+                            <div class="connector-vertical"></div>
+                            <div style="display: flex; flex-direction: column; align-items: center;">
+                                <div class="position-box" style="background: #e3f2fd; border: 2px solid #1976d2; min-width: 180px;">
+                                    <div class="position-title" style="color: #1565c0;">Accounting Unit</div>
+                                </div>
+                                <div class="connector-vertical"></div>
+                                <div style="display: flex; flex-direction: column; gap: 8px;">
+                                    <div class="position-box">
+                                        <div class="position-title">Senior Accountant</div>
+                                        <div class="position-name">Keti Khukhia</div>
+                                    </div>
+                                    <div class="position-box">
+                                        <div class="position-title">Accountant</div>
+                                        <div class="position-name">Mariam Kereselidze</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Reporting & Budgeting Unit -->
+                        <div style="display: flex; flex-direction: column; align-items: center;">
+                            <div class="position-box" style="background: #e3f2fd; border: 2px solid #1976d2; min-width: 200px;">
+                                <div class="position-title" style="color: #1565c0;">Reporting & Budgeting Unit</div>
+                            </div>
+                            <div class="connector-vertical"></div>
+                            <div style="display: flex; flex-direction: column; gap: 8px;">
+                                <div class="position-box">
+                                    <div class="position-title">Reporting Manager</div>
+                                    <div class="position-name">Mikheil Iakobidze</div>
+                                </div>
+                                <div class="position-box">
+                                    <div class="position-title">IT and Reporting Analyst</div>
+                                    <div class="position-name">Robi Lotsulashvili</div>
+                                </div>
+                                <div class="position-box">
+                                    <div class="position-title">Data Analyst</div>
+                                    <div class="position-name">Aleksandre Gabunia</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ALCO Unit -->
+                        <div style="display: flex; flex-direction: column; align-items: center;">
+                            <div class="position-box" style="background: #e3f2fd; border: 2px solid #1976d2; min-width: 180px;">
+                                <div class="position-title" style="color: #1565c0;">ALCO Unit</div>
+                            </div>
+                            <div class="connector-vertical"></div>
+                            <div class="position-box vacant">
+                                <div class="position-title">ALCO Officer <span class="badge">VACANT 11</span></div>
+                            </div>
+                        </div>
+
+                        <!-- Treasury Unit -->
+                        <div style="display: flex; flex-direction: column; align-items: center;">
+                            <div class="position-box unit-head-light">
+                                <div class="position-title">Head of Treasury</div>
+                                <div class="position-name">Irakli Partsvania</div>
+                            </div>
+                            <div class="connector-vertical"></div>
+                            <div style="display: flex; flex-direction: column; align-items: center;">
+                                <div class="position-box" style="background: #e3f2fd; border: 2px solid #1976d2; min-width: 180px;">
+                                    <div class="position-title" style="color: #1565c0;">Treasury Unit</div>
+                                </div>
+                                <div class="connector-vertical"></div>
+                                <div class="position-box vacant">
+                                    <div class="position-title">Dealer <span class="badge">VACANT 14</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="legend">
+            <h3>Legend</h3>
+            <div class="legend-items">
+                <div class="legend-item">
+                    <div class="legend-box cfo"></div>
+                    <span>Chief Financial Officer</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box deputy"></div>
+                    <span>Deputy CFO</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box unit-head"></div>
+                    <span>Unit Heads</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box staff"></div>
+                    <span>Staff Members</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box vacant"></div>
+                    <span>Vacant Positions</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
